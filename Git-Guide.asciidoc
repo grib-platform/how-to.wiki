@@ -1,0 +1,260 @@
+:toc:
+:sectnums:
+:sectnumlevels: 3
+== 기본 설정
+
+=== Git 설치 및 설정
+먼저 다음과 같이 Git을 설치합니다.
+
+* For Windows:
+** Installer 사용시 : 다음 위치에서 다운로드하여 설치합니다. ( https://gitforwindows.org/ )
+** Package Manager 사용시:
+*** scoop 사용시: `scoop install git`
+*** chocolately 사용시 : `choco install git`
+* For Mac:
+** Homebrew 사용 : `brew install git`
+
+Git 에서 사용할 기본 계정을 설정합니다.
+[,console]
+----
+git config --global user.name "Hong Gil-Dong"
+git config --global user.email "gildong@grib.co.kr"
+----
+
+=== Github 계정 생성
+
+http://github.com/ 에 접속하여 우측 상단의 Sign up 버튼을 눌러서 가입합니다.
+다음 항목들을 입력하여 가입합니다.
+
+* email
+* password
+* username (계정 id 겸 spacename 이 됨)
+* email로 소식 등의 통지 여부
+
+그 후에 등록한 메일로 github 의 확인 email 을 받아서 여기에 있는 8자리 숫자 코드를 입력합니다.
+다음으로 간단한 설문에 응답합니다.
+과금 플랜은 Free 를 선택합니다.
+
+.스크린샷 보기
+[%collapsible]
+====
+image::https://github.com/grib-platform/how-to/assets/85176864/0b7253c5-f95b-4534-9985-cce7ef9c58f9[]
+====
+
+
+=== SSH Key 생성 및 GitHub에 등록
+
+PC 에서 커맨드 창을 열고 다음 명령으로 SSH Key를 생성합니다.
+[,console]
+----
+ssh-keygen -t ed25519 -C "your_email@example.com"
+----
+ssh key가 저정될 파일명을 입력합니다. 생략시 id_ed25519 라는 이름으로 저장됩니다.
+----
+> Enter a file in which to save the key (/c/Users/YOU/.ssh/id_ALGORITHM):[Press enter]
+----
+
+ssh key 암호를 입력합니다. 이 암호는 SSH key를 사용시(github clone, push, pull)마다 입력이 필요하게 됩니다. (편의상 비워둘 것을 권합니다. 입력 없이 Enter 입력)
+----
+> Enter passphrase (empty for no passphrase): [Type a passphrase]
+> Enter same passphrase again: [Type passphrase again]
+----
+
+다음 명령으로 SSH public key를 복사합니다. 
+For Windows:
+[,console]
+----
+clip < ~/.ssh/id_ed25519.pub
+----
+For Mac:
+[,console]
+----
+pbcopy < ~/.ssh/id_ed25519.pub
+----
+
+GitHub Page 우측 상단의 계정 Icon을 클릭하여 메뉴에서 Settings를 선택합니다.
+
+.스크린샷 보기
+[%collapsible]
+====
+image::https://github.com/grib-platform/how-to/assets/85176864/15a5f86c-e322-416e-9fcb-e895b0411e19[]
+====
+
+좌측 메뉴에서 SSH and GPG keys 를 선택합니다. 그리고 New SSH Key 버튼을 눌러서 SSH public Key 를 등록합니다.
+
+.스크린샷 보기
+[%collapsible]
+====
+image::https://github.com/grib-platform/how-to/assets/85176864/cba8e7d4-fc92-49c1-8bc9-6af8ea30f847[]
+====
+
+Title 에 적당한 Key 이름을 입력하고, Key 란에 clipboard 에 복사된 key 내용을 넣은 후 Add SSH Key 버튼을 눌러서 저장합니다.
+
+.스크린샷 보기
+[%collapsible]
+====
+image::https://github.com/grib-platform/how-to/assets/85176864/4ab624e9-96d2-43f9-a053-7eff28e55904[]
+====
+
+
+== Git 사용법
+=== Source 내려받기 ( git clone )
+Git 은 분산형 버전관리 시스템으로 Source code 를 내려받기 할 때, 중앙 저장소(github)의 내용을 전부 로컬 디렉토리에 내려받아서 local repository 가 working directory 에 위치하게 됩니다.
+
+.스크린샷 보기
+[%collapsible]
+====
+image::https://github.com/grib-platform/how-to/assets/85176864/8c6beb6b-46e4-4714-ab65-7cc36ad4bee7[]
+====
+
+위 repository 의 경우에 다음 명령으로 내려받기 합니다.
+[,console]
+----
+git clone git@github.com:grib-platform/demo.git
+----
+
+=== 수정 내용 저장 ( git add, git commit )
+소스 코드를 수정한 경우에는 2단계의 과정을 거쳐서 저장합니다.
+[source,console]
+----
+git add . <1>
+git commit –m ‘[message]’ <2>
+----
+<1> staging. 변경된 모든 사항을 changeset 에 넣습니다.
+<2> commit. changeset의 변경사항을 commit 합니다.
+
+이렇게 수정한 내용은 중앙 서버에 저장되지 않고, local repository 에 커밋으로 저장됩니다.
+
+
+=== 변경된 내용 업데이트 ( git fetch, git pull )
+단순히 변경된 내용을 중앙 서버에서 가져올 때는 다음 명령을 사용합니다.
+[,console]
+----
+git fetch
+----
+
+local 에만 반영된 커밋이 있는 경우는 다음의 명령을 사용합니다. 이 때 충돌이 있으면 충돌을 해결해야 합니다.
+[,console]
+----
+git pull –r
+----
+
+
+=== 수정 내용 업로드 ( git push )
+로컬 디렉토리에 저장된 커밋을 중앙 서버에 올릴 때는 git push 명령을 사용합니다.
+[,console]
+----
+git push origin main
+----
+만약 main branch가 아닌 다른 branch를 업로드할 경우는 다음과 같이 다른 branch 이름을 사용합니다.
+[,console]
+----
+git push origin <branch name>
+----
+
+=== 변경 취소 (복원)
+==== staging 취소
+git add 명령으로 stage 된 변경 내용을 다음 명령으로 버릴 수 있습니다.
+[,console]
+----
+git restore --staged .
+----
+또는
+[,console]
+----
+git restore --staged {filename}
+----
+
+==== staging 되지 않은 변경 취소
+stage 되지 않은 변경을 취소하는 경우에는 2개의 명령이 필요합니다.
+[,console]
+----
+git restore . <1>
+git clean -fd <2>
+----
+<1> worktree(working directory)의 내용을 staged 기준으로 복원합니다. 즉, stage 되지 않은 변경을 되돌립니다.
+<2> untracked 상태(새로 생성되었으나 git에 add 되지 않은)의 파일들을 제거합니다.
+
+
+==== 변경 사항 되돌리기 (commit 제거)
+*Commit 제거는 github 에 push 되지 않은 commit에 대해서만 수행해야 합니다.*
+*Hard reset* : 특정 commit 시점으로 되돌립니다. Working 디렉토리의 내용도 함께 변경됩니다.
+[,console]
+----
+git reset --hard
+----
+*soft reset* : 특정 commit 시점으로 되돌리지만, Working 디렉토리의 내용은 변경되지 않으며, staging 상태가 됩니다.
+[,console]
+----
+*git reset*
+----
+
+
+
+=== branch 명령
+branch 생성
+[,console]
+----
+git branch <branchname>
+----
+
+다른 branch로 이동
+[,console]
+----
+git checkout <branchname>
+----
+
+
+=== Merge, Rebase, Cherry-pick
+==== Merge
+Merge 는 2개 이상의 branch 합치는 것으로 분기된 branch 가 끝에서 합쳐지는 모양이 됩니다.
+
+참고 : https://git-scm.com/book/ko/v2/Git-%EB%B8%8C%EB%9E%9C%EC%B9%98-%EB%B8%8C%EB%9E%9C%EC%B9%98%EC%99%80-Merge-%EC%9D%98-%EA%B8%B0%EC%B4%88
+
+==== Rebase
+Rebase 는 2개의 branch 를 합쳐서 최종적으로 1개의 branch history만 남게 됩니다. Github에 push 된 branch 는 rebase 해서는 안됩니다.
+
+참고 : https://git-scm.com/book/ko/v2/Git-%EB%B8%8C%EB%9E%9C%EC%B9%98-Rebase-%ED%95%98%EA%B8%B0
+
+==== Cherry-pick
+Cherry-pick 은 특정 commit 들을 뽑아오는 기능입니다.
+
+참고 : https://git-scm.com/docs/git-cherry-pick
+
+
+
+== Repository 관리
+=== Repository 생성
+자신이 소속된 Organization 공간이나 자신의 공간에서 리포지토리를 생성할 수 있습니다.
+image::https://github.com/grib-platform/how-to/assets/85176864/c0a20c1b-2cb0-4766-b2a5-c18f296f34ce[]
+
+다음과 같이 리포지토리 생성 화면에서 Owner 와 repository 명을 선택해서 생성합니다.
+
+image::https://github.com/grib-platform/how-to/assets/85176864/6f769613-fb30-42c9-96fc-00a5a2667af8[]
+
+회사 계정에 생성할 경우는 Owner를 **grib-platform**으로 하며, 개인 계정에 생성할 경우는 자신의 계정을 선택하면 됩니다.
+Public/Private 은 공개된 repository 여부입니다. Public 선택시 모든 사람이 볼 수 있는 repository 가 되며, Private 선택시 이 계정에 참여 또는 소속된 사람들만 볼 수 있는 repository 가 됩니다.
+
+=== Repository clone 하기
+우측 상단의 code 버튼을 누르고, ssh 탭 선택 후 주소 옆의 복사 버튼을 클릭해서 주소를 클립보드로 복사합니다.
+image::https://github.com/grib-platform/how-to/assets/85176864/e9d90a17-b21b-4201-aeab-fd6d4b425737[]
+이렇게 복사된 URL 주소를 사용하여 다음 명령으로 다운로드 하거나 각 IDE 의 기능을 써서 다운로드할 수 있습니다.
+[,console]
+----
+git clone git@github.com:grib-platform/demo.git
+----
+
+=== Default branch 변경
+Git 의 default branch 는 master( svn 의 경우 trunk )이며, github 은 main branch 가 default branch 입니다.
+Repository 의 Settings 탭의 General 메뉴에서 Default branch 를 변경할 수 있습니다.
+
+image::https://github.com/grib-platform/how-to/assets/85176864/f545d35c-4900-452b-8b14-ac52b2629319[]
+
+=== Repository 관리 방안
+
+1. 각 Repository 는 Front/Back/Android/IOS 담당 개발자가 직접 Repository 를 생성하여 Admin 권한을 갖도록 한다. ( Repository 생성자는 해당 Repository 의 Admin 권한을 가짐
+2. Repository 의 fork 는 금지합니다. ( Code의 외부 유출 방지 목적 )
+3. Code 커럽션 방지 차원에서 main branch에 대한 push 는 각 담당 개발자만이 수행할 수 있도록 하며, 다른 사람이 수정할 경우는 branch를 생성하여 수정본에 대한 수정 branch -> main branch로의 Rull Request 를 생성하여야 하며, 이를 각 Repository 담당 개발자가 코드 리뷰 및 승인하여 merge 할 수 있다. ( 이와 같은 push 제한은 기능은 github 유료 버전에서만 가능하므로, github 의 기능이 아닌 규칙으로 통제합니다. )
+4. Repository 명에 대한 규칙은 추후 정합니다.
+
+

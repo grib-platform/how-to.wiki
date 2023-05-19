@@ -60,7 +60,8 @@ ssh key 암호를 입력합니다. 이 암호는 SSH key를 사용시(github clo
 > Enter same passphrase again: [Type passphrase again]
 ----
 
-다음 명령으로 SSH public key를 복사합니다. 
+다음 명령으로 SSH public key를 복사합니다.
+
 For Windows:
 [,console]
 ----
